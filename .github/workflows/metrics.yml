@@ -19,6 +19,7 @@ jobs:
       - uses: Aeurias/metrics@master
         with:
           token: ${{ secrets.METRICS_TOKEN }}
+          debug: yes
           user: Aeurias
           template: classic
           base: header, repositories
