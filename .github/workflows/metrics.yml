@@ -104,7 +104,7 @@ jobs:
           # The computed licence preference reflects licence files found in
           # repositories, not the owner's actual licensing, so state the real
           # ones instead.
-          svg = re.sub(r"(Prefers [^<]+|No license preference)", "Prefers EUPL-1.2 or CERN-OHL-W-2.0 license", svg, count=1)
+          svg = re.sub(r"(Prefers [^<]+|No license preference)", "Prefers EUPL-1.2 & CERN-OHL-W-2.0 license", svg, count=1)
 
           target.write_text(svg, encoding="utf-8")
           print("\n".join(report))
