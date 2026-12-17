@@ -1,1 +1,1 @@
-<img src="https://raw.githubusercontent.com/Aeurias/Aeurias/main/github-metrics.svg" alt="Metrics" width="100%">
+<img src="https://raw.githubusercontent.com/Aeurias/Aeurias/main/github-metrics.svg?v=3" alt="Metrics" width="100%">
