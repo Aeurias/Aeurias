@@ -77,7 +77,7 @@ jobs:
           svg = drop("repositories heading", r'<h2 class="field">\s*<svg[\s\S]*?</svg>\s*\d+ Repositor(?:y|ies)(?: \(including \d+ forks?\))?\s*</h2>', svg)
 
           def drop_field(name, label):
-              nonlocal svg
+              global svg
               svg = drop(name, r'<div class="field">\s*<svg[\s\S]*?</svg>\s*' + label + r'\s*</div>', svg)
 
           drop_field("releases", r"\d+ Releases?")
