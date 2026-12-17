@@ -18,12 +18,13 @@ jobs:
           token: ${{ secrets.METRICS_TOKEN }}
           user: Aeurias
           template: classic
-          base: header
+          base: header, repositories
           config_display: columns
           config_timezone: Europe/London
           output_action: none
           filename: github-metrics.svg
-          commits_authoring: Aeurias, Aeurias@users.noreply.github.com
+          # The indepth analysis matches commits by these identities
+          commits_authoring: Aeurias, Nadeshiko, 5072161+Aeurias@users.noreply.github.com
           plugin_languages: yes
           plugin_languages_indepth: yes
           plugin_languages_details: lines, percentage
@@ -32,7 +33,7 @@ jobs:
           plugin_languages_threshold: 0%
           plugin_languages_categories: markup, programming
           plugin_languages_colors: github
-          plugin_languages_analysis_timeout: 30
+          plugin_languages_analysis_timeout: 60
           plugin_languages_analysis_timeout_repositories: 7.5
           plugin_languages_recent_categories: markup, programming
           plugin_languages_recent_days: 14
@@ -48,21 +49,55 @@ jobs:
           plugin_lines_sections: repositories
           plugin_lines_repositories_limit: 4
 
-      # The follower count is hardcoded in the base templates with no option
-      # to disable it, so strip that field from the rendered SVG.
-      - name: Strip follower count from header
+      # Several base fields have no option to disable them, so trim the
+      # rendered SVG down to joined date, licence, contributed repositories
+      # and lines of code, and drop the name, avatar, calendar and counters.
+      - name: Trim base fields from SVG
         run: |
           python3 - <<'PY'
-          import pathlib, re
-          svg = pathlib.Path("/metrics_renders/github-metrics.svg").read_text(encoding="utf-8")
-          svg, removed = re.subn(
-              r'<div class="field">\s*<svg[\s\S]*?</svg>\s*Followed by \d+ users?\s*</div>',
-              "",
-              svg,
-              count=1,
-          )
-          pathlib.Path("github-metrics.svg").write_text(svg, encoding="utf-8")
-          print(f"stripped follower field: {removed}")
+          import pathlib
+          import re
+
+          path = pathlib.Path("/metrics_renders/github-metrics.svg")
+          svg = path.read_text(encoding="utf-8")
+          report = []
+
+          def drop(name, pattern, text):
+              new, count = re.subn(pattern, "", text, count=1)
+              report.append(f"{name}: {count}")
+              return new
+
+          # header: avatar and name
+          svg = drop("header name", r'<h1 class="field">\s*<img class="avatar"[^>]*>\s*<span>.*?</span>\s*</h1>', svg)
+          # header: follower count
+          svg = drop("followers", r'<div class="field">\s*<svg[\s\S]*?</svg>\s*Followed by \d+ users?\s*</div>', svg)
+          # header: contribution calendar (green boxes)
+          svg = drop("calendar", r'<div class="field calendar">[\s\S]*?</div>', svg)
+          # repositories: heading
+          svg = drop("repositories heading", r'<h2 class="field">\s*<svg[\s\S]*?</svg>\s*\d+ Repositor(?:y|ies)(?: \(including \d+ forks?\))?\s*</h2>', svg)
+
+          def drop_field(name, label):
+              nonlocal svg
+              svg = drop(name, r'<div class="field">\s*<svg[\s\S]*?</svg>\s*' + label + r'\s*</div>', svg)
+
+          drop_field("releases", r"\d+ Releases?")
+          drop_field("packages", r"\d+ Packages?")
+          drop_field("disk usage", r"[\d.]+[KMG]?B used")
+          drop_field("sponsors", r"\d+ Sponsors?")
+          drop_field("stargazers", r"\d+ Stargazers?")
+          drop_field("forkers", r"\d+ Forkers?")
+          drop_field("watchers", r"\d+ Watchers?")
+
+          # remove containers left empty by the removals
+          for _ in range(5):
+              before = svg
+              svg = re.sub(r"<section>\s*</section>", "", svg)
+              svg = re.sub(r'<div class="row">\s*</div>', "", svg)
+              if svg == before:
+                  break
+
+          path.write_text(svg, encoding="utf-8")
+          print("\n".join(report))
           PY
 
       - name: Commit metrics
