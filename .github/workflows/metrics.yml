@@ -38,13 +38,14 @@ jobs:
           plugin_languages_recent_categories: markup, programming
           plugin_languages_recent_days: 14
           plugin_languages_recent_load: 300
-          plugin_habits: yes
-          plugin_habits_charts_type: classic
-          plugin_habits_days: 14
-          plugin_habits_facts: yes
-          plugin_habits_from: 200
-          plugin_habits_languages_limit: 8
-          plugin_habits_languages_threshold: 0%
+          # Habits is disabled: the plugin crashes on PushEvent entries whose
+          # payload has no commits (GitHub removed commit details from the
+          # events API). Re-enable once lowlighter/metrics fixes it.
+          # plugin_habits: yes
+          # plugin_habits_charts_type: classic
+          # plugin_habits_days: 14
+          # plugin_habits_facts: yes
+          # plugin_habits_from: 200
           plugin_lines: yes
           plugin_lines_sections: repositories
           plugin_lines_repositories_limit: 4
@@ -55,11 +56,13 @@ jobs:
       - name: Trim base fields from SVG
         run: |
           python3 - <<'PY'
+          import os
           import pathlib
           import re
 
-          path = pathlib.Path("/metrics_renders/github-metrics.svg")
-          svg = path.read_text(encoding="utf-8")
+          source = pathlib.Path("/metrics_renders/github-metrics.svg")
+          target = pathlib.Path(os.environ["GITHUB_WORKSPACE"]) / "github-metrics.svg"
+          svg = source.read_text(encoding="utf-8")
           report = []
 
           def drop(name, pattern, text):
@@ -96,7 +99,7 @@ jobs:
               if svg == before:
                   break
 
-          path.write_text(svg, encoding="utf-8")
+          target.write_text(svg, encoding="utf-8")
           print("\n".join(report))
           PY
 
