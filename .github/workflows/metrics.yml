@@ -114,6 +114,20 @@ jobs:
           # ones instead.
           svg = re.sub(r"(Prefers [^<]+|No license preference)", "Prefers EUPL-1.2 &amp; CERN-OHL-W-2.0 license", svg, count=1)
 
+          # Recompute the height from the remaining content, since the
+          # template sized the image before fields were removed.
+          row, heading, bar, caption, detail, margin = 19, 27, 16, 14, 20, 8
+          columns = 3 if 'class="large"' in re.search(r"<svg[^>]*>", svg).group(0) else 2
+          split = svg.find("Most used languages")
+          base, languages = (svg, "") if split < 0 else (svg[:split], svg[split:])
+          plain = len(re.findall(r'<div class="field[^"]*">', base))
+          headings = len(re.findall(r'<h[23] class="field">', base + languages))
+          details = len(re.findall(r'<div class="field language details"', languages))
+          bars = len(re.findall(r'<svg class="bar"', languages))
+          captions = 1 if "estimation from" in languages else 0
+          height = plain * row + headings * heading + bars * bar + captions * caption + (-(-details // columns)) * detail + margin
+          svg = re.sub(r'(<svg[^>]*?)height="\d+"', r'\1height="' + str(height) + '"', svg, count=1)
+
           target.write_text(svg, encoding="utf-8")
           print("\n".join(report))
           PY
