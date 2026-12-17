@@ -27,10 +27,9 @@ jobs:
           filename: github-metrics.svg
           # The indepth analysis matches commits by these identities
           commits_authoring: Aeurias, Nadeshiko, 5072161+Aeurias@users.noreply.github.com
-          repositories_forks: yes
-          repositories_affiliations: owner, organization_member
           plugin_languages: yes
           plugin_languages_indepth: yes
+          plugin_languages_indepth_custom: Aeurias/nadeshiko-cms, Aeurias/nadeshiko-infra
           plugin_languages_details: lines, percentage
           plugin_languages_sections: most-used
           plugin_languages_limit: 8
@@ -38,7 +37,7 @@ jobs:
           plugin_languages_categories: markup, programming
           plugin_languages_colors: github
           plugin_languages_analysis_timeout: 120
-          plugin_languages_analysis_timeout_repositories: 7.5
+          plugin_languages_analysis_timeout_repositories: 15
           plugin_languages_recent_categories: markup, programming
           plugin_languages_recent_days: 14
           plugin_languages_recent_load: 300
