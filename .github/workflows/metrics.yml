@@ -129,7 +129,7 @@ jobs:
           svg = re.sub(r'(<svg[^>]*?)height="\d+"', r'\1height="' + str(height) + '"', svg, count=1)
 
           # Recolour the headings and the remaining text
-          svg = re.sub(r"(<svg[^>]*>)", r"\1<style>h2,h3{color:#f58765 !important}*{color:#cccccc !important}</style>", svg, count=1)
+          svg = re.sub(r"(<svg[^>]*>)", r"\1<style>h2,h3{color:#f58765 !important}*{color:#959da5 !important}</style>", svg, count=1)
 
           target.write_text(svg, encoding="utf-8")
           print("\n".join(report))
