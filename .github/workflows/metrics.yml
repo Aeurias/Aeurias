@@ -71,21 +71,23 @@ jobs:
               return new
 
           # header: avatar and name
-          svg = drop("header name", r'<h1 class="field">\s*<img class="avatar"[^>]*>\s*<span>.*?</span>\s*</h1>', svg)
+          # Each pattern is bounded to a single element so a lazy match can
+          # never span into a later field and remove it by accident.
+          svg = drop("header name", r'<h1 class="field">\s*<img class="avatar"[^>]*>\s*<span>((?!</h1>)[\s\S])*?</span>\s*</h1>', svg)
           # header: follower count
-          svg = drop("followers", r'<div class="field">\s*<svg[\s\S]*?</svg>\s*Followed by \d+ users?\s*</div>', svg)
+          svg = drop("followers", r'<div class="field">\s*<svg((?!</div>)[\s\S])*?</svg>\s*Followed by \d+ users?\s*</div>', svg)
           # header: contribution calendar (green boxes)
-          svg = drop("calendar", r'<div class="field calendar">[\s\S]*?</div>', svg)
+          svg = drop("calendar", r'<div class="field calendar">((?!</div>)[\s\S])*?</div>', svg)
           # repositories: heading
-          svg = drop("repositories heading", r'<h2 class="field">\s*<svg[\s\S]*?</svg>\s*\d+ Repositor(?:y|ies)(?: \(including \d+ forks?\))?\s*</h2>', svg)
+          svg = drop("repositories heading", r'<h2 class="field">\s*<svg((?!</h2>)[\s\S])*?</svg>\s*\d+ Repositor(?:y|ies)(?: \(including \d+ forks?\))?\s*</h2>', svg)
 
           def drop_field(name, label):
               global svg
-              svg = drop(name, r'<div class="field">\s*<svg[\s\S]*?</svg>\s*' + label + r'\s*</div>', svg)
+              svg = drop(name, r'<div class="field">\s*<svg((?!</div>)[\s\S])*?</svg>\s*' + label + r'\s*</div>', svg)
 
           drop_field("releases", r"\d+ Releases?")
           drop_field("packages", r"\d+ Packages?")
-          drop_field("disk usage", r"[\d.]+[KMG]?B used")
+          drop_field("disk usage", r"[\d.]+ ?[KMG]?B used")
           drop_field("sponsors", r"\d+ Sponsors?")
           drop_field("stargazers", r"\d+ Stargazers?")
           drop_field("forkers", r"\d+ Forkers?")
