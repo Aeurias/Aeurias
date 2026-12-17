@@ -51,8 +51,9 @@ jobs:
           # plugin_habits_from: 200
 
       # Several base fields have no option to disable them, so trim the
-      # rendered SVG down to joined date, licence, contributed repositories
-      # and drop the name, avatar, calendar and counters.
+      # rendered SVG down to joined date, licence, contributed repositories,
+      # packages and disk usage, and drop the name, avatar, calendar and the
+      # remaining counters.
       - name: Trim base fields from SVG
         run: |
           python3 - <<'PY'
@@ -86,8 +87,6 @@ jobs:
               svg = drop(name, r'<div class="field">\s*<svg((?!</div>)[\s\S])*?</svg>\s*' + label + r'\s*</div>', svg)
 
           drop_field("releases", r"\d+ Releases?")
-          drop_field("packages", r"\d+ Packages?")
-          drop_field("disk usage", r"[\d.]+ ?[KMG]?B used")
           drop_field("sponsors", r"\d+ Sponsors?")
           drop_field("stargazers", r"\d+ Stargazers?")
           drop_field("forkers", r"\d+ Forkers?")
