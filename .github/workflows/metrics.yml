@@ -86,6 +86,15 @@ jobs:
           drop_field("forkers", r"\d+ Forkers?")
           drop_field("watchers", r"\d+ Watchers?")
 
+          # move the contributed-to count under the joined date so the
+          # header reads as a single list
+          contributed = re.search(r'<div class="field">\s*<svg((?!</div>)[\s\S])*?</svg>\s*Contributed to \d+ repositor(?:y|ies)\s*</div>', svg)
+          if contributed:
+              svg = svg[:contributed.start()] + svg[contributed.end():]
+              joined = re.search(r'<div class="field[^"]*">\s*<svg((?!</div>)[\s\S])*?</svg>\s*Joined GitHub [^<]*</div>', svg)
+              if joined:
+                  svg = svg[:joined.end()] + "\n" + contributed.group(0) + svg[joined.end():]
+
           # remove containers left empty by the removals
           for _ in range(5):
               before = svg
